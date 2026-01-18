@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.12",
+    "@effect/platform": "^0.94.1",
+    "@effect/platform-node": "^0.104.0",
     "@headlessui/react": "^2.2.9",
     "@heroicons/react": "^2.2.0",
     "ai": "^6.0.39",

@@ -1,26 +1,18 @@
-import { ChatBubbleLeftIcon, CheckCircleIcon } from '@heroicons/react/24/outline'
-
+import { NodeHttpClient } from "@effect/platform-node";
+import {
+  ChatBubbleLeftIcon,
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
+import { Effect } from "effect";
+import { fetchRedditPosts } from "./modules/reddit/services";
 
 export default async function Home() {
-
-  const response = await fetch('https://www.reddit.com/r/AIEval.json')
-  const data = await response.json()
-  const posts = data.data.children.map(child =>
-    ({
-      id: child.data.id,
-      title: child.data.title,
-      href: `https://www.reddit.com/${child.data.permalink}`,
-      author: { name: child.data.author, href: `https://www.reddit.com/user/${child.data.author}` },
-      date: child.data.created_utc.toString(),
-      dateTime: new Date(child.data.created_utc * 1000).toISOString(),
-      status: child.data.stickied ? 'sticky' : 'active',
-      totalComments: child.data.num_comments,
-      commenters:[]
-    }))
-
+  const posts = await Effect.runPromise(
+    fetchRedditPosts.pipe(Effect.provide(NodeHttpClient.layer)),
+  );
 
   return (
-    <ul role="list" className="divide-y divide-gray-100">
+    <ul className="divide-y divide-gray-100">
       {posts.map((discussion) => (
         <li
           key={discussion.id}
@@ -62,17 +54,25 @@ export default async function Home() {
             <div className="flex w-16 gap-x-2.5">
               <dt>
                 <span className="sr-only">Total comments</span>
-                {discussion.status === 'resolved' ? (
-                  <CheckCircleIcon aria-hidden="true" className="size-6 text-gray-400" />
+                {discussion.status === "resolved" ? (
+                  <CheckCircleIcon
+                    aria-hidden="true"
+                    className="size-6 text-gray-400"
+                  />
                 ) : (
-                  <ChatBubbleLeftIcon aria-hidden="true" className="size-6 text-gray-400" />
+                  <ChatBubbleLeftIcon
+                    aria-hidden="true"
+                    className="size-6 text-gray-400"
+                  />
                 )}
               </dt>
-              <dd className="text-sm/6 text-gray-900">{discussion.totalComments}</dd>
+              <dd className="text-sm/6 text-gray-900">
+                {discussion.totalComments}
+              </dd>
             </div>
           </dl>
         </li>
       ))}
     </ul>
-  )
+  );
 }
